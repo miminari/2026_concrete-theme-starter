@@ -1,0 +1,4 @@
+{
+  "summary": "What is this?",
+  "body": "<p>The text is rendered by the template. Lit only adds the toggle behavior and ARIA attributes.</p>"
+}

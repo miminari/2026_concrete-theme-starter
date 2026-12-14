@@ -1,0 +1,42 @@
+{{!--
+  Documentation of one component on its catalog page, read from the comments in its sources.
+  Rendered in the browser by catalog/catalog.ts (docs/adr/0019).
+  @param {string} description - Description of the template.
+  @param {Array<{name: string, type: string, optional: boolean, description: string}>} params - The template's data.
+  @param {Array<{file: string, tags: string, description: string}>} lit - Lit sources the template uses: same name, or a custom element of theirs in the template.
+--}}
+{{#if description}}
+<p class="mb-8 max-w-3xl whitespace-pre-wrap">{{description}}</p>
+{{else}}
+<p class="mb-8 text-ckee-sm text-strk-muted">The template has no documentation comment.</p>
+{{/if}}
+{{#if params.length}}
+<h2 class="mb-4 text-ckee-2xl font-bold">Data</h2>
+<div class="mb-10 overflow-x-auto">
+  <table class="w-full max-w-4xl text-left text-ckee-sm">
+    <thead>
+      <tr class="border-b border-strk-line">
+        <th class="py-2 pe-4">Name</th>
+        <th class="py-2 pe-4">Type</th>
+        <th class="py-2 pe-4">Required</th>
+        <th class="py-2">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each params}}
+      <tr class="border-b border-strk-line align-top">
+        <td class="py-2 pe-4 font-mono">{{name}}</td>
+        <td class="py-2 pe-4 font-mono">{{type}}</td>
+        <td class="py-2 pe-4">{{#if optional}}No{{else}}Yes{{/if}}</td>
+        <td class="py-2">{{description}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+{{/if}}
+{{#each lit}}
+<h2 class="mb-2 text-ckee-2xl font-bold">Lit: <span class="font-mono">{{tags}}</span></h2>
+<p class="mb-4 text-ckee-sm text-strk-muted font-mono">{{file}}</p>
+<p class="mb-10 max-w-3xl whitespace-pre-wrap">{{description}}</p>
+{{/each}}

@@ -1,0 +1,19 @@
+# Local Concrete CMS for developing the theme package.
+# Concrete itself comes from the docker5 image (pre-installed, atomik_blank).
+# Admin login: admin / 12345 (docker5 default, local use only).
+name: concrete-theme-starter
+
+services:
+  concrete:
+    image: ghcr.io/concrete5-community/docker5:9.5.8
+    environment:
+      # docker5's entrypoint keeps the container alive (instead of opening bash) when TERM is "dumb".
+      TERM: dumb
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${MAIL_PORT:-8025}:8025"
+    volumes:
+      # /app/packages is empty in the image, so mount the whole folder (no handle needed here).
+      - ./packages:/app/packages
+      # PHP-FPM settings for development (path matches the image's default PHP, 8.2 for Concrete 9.5).
+      - ./docker/php-dev.ini:/etc/php/8.2/fpm/conf.d/99-dev.ini:ro

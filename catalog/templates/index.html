@@ -1,0 +1,17 @@
+{{!--
+  Catalog index: the frame. Links to the foundation pages; the list of components is rendered
+  into [data-catalog-index] in the browser (catalog/component-list.html, src/catalog.ts, docs/adr/0019).
+  Used by the Concrete catalog and the Vite catalog.
+  @param {string} tokensHref - The token page.
+  @param {string} editorHref - The editor page.
+  @param {string} catalogHref - The catalog; a component's page is `<catalogHref>/<name>`.
+--}}
+<h1 class="mb-8 text-ckee-4xl font-bold">Catalog</h1>
+<h2 class="mb-4 text-ckee-3xl font-bold">Foundations</h2>
+<ul data-catalog-foundations class="mb-12 flex flex-col gap-2">
+  <li><a class="underline" href="{{tokensHref}}">Design Tokens</a></li>
+  <li><a class="underline" href="{{editorHref}}">Editor Styles</a></li>
+</ul>
+<div data-catalog-index data-catalog-href="{{catalogHref}}">
+  <p class="text-ckee-sm text-strk-muted">The list of components needs JavaScript.</p>
+</div>

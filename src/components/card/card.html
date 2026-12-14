@@ -1,0 +1,27 @@
+{{!--
+  A card with an optional image, a title, an optional lead, tags and a button.
+  @param {string} title - Heading of the card.
+  @param {string} [lead] - Short text under the title.
+  @param {Image} [image] - Image at the top of the card.
+  @param {Array<{label: string}>} [tags] - Tags. "No tags" is shown when there are none.
+  @param {Link} [button] - Link at the bottom, rendered with the button template.
+--}}
+<article class="flex max-w-sm flex-col gap-3 rounded border border-strk-line p-4">
+  {{#if image}}
+  <img class="aspect-video w-full rounded object-cover" src="{{image.src}}" alt="{{image.alt}}">
+  {{/if}}
+  <h3 class="text-ckee-lg font-bold">{{title}}</h3>
+  {{#if lead}}
+  <p class="text-strk-muted">{{lead}}</p>
+  {{/if}}
+  <ul class="flex flex-wrap gap-2 text-ckee-sm">
+    {{#each tags}}
+    <li class="rounded bg-gray-100 px-2 py-0.5">{{label}}</li>
+    {{else}}
+    <li class="text-strk-muted">No tags</li>
+    {{/each}}
+  </ul>
+  {{#if button}}
+  {{> button button}}
+  {{/if}}
+</article>

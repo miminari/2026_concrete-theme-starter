@@ -1,0 +1,5 @@
+{
+  "main": "<p class=\"mb-4\">Main column. In Concrete, this is the output of the \"Main\" area (blocks added by editors).</p>",
+  "sidebarHeading": "Sidebar",
+  "sidebar": "<p class=\"text-ckee-sm\">Sidebar column. In Concrete, this is the output of the \"Sidebar\" area.</p>"
+}

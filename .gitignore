@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+# Vite dev server marker and build output of the theme
+packages/*/themes/*/vite-dev-server.json
+packages/*/themes/*/dist/
+# Templates and example data written into the theme by the front-end tooling (see ADR 0023)
+packages/*/themes/*/components/
+packages/*/themes/*/catalog/
+# Composer dependencies of packages (rebuilt from composer.lock, see ADR 0014)
+packages/*/vendor/

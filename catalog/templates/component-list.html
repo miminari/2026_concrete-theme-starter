@@ -1,0 +1,12 @@
+{{!--
+  The list of components on the catalog index. Rendered in the browser by src/catalog.ts (docs/adr/0019).
+  @param {Array<{heading: string, components: Array<{name: string, href: string}>}>} groups - "Components", then "Concrete-defined" (docs/adr/0024). Empty groups are left out.
+--}}
+{{#each groups}}
+<h2 class="mb-4 text-ckee-3xl font-bold">{{heading}}</h2>
+<ul data-catalog-components class="mb-12 flex flex-col gap-2">
+  {{#each components}}
+  <li><a class="underline" href="{{href}}">{{name}}</a></li>
+  {{/each}}
+</ul>
+{{/each}}

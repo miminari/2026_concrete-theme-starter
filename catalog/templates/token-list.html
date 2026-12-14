@@ -1,0 +1,44 @@
+{{!--
+  Token list: the project's design tokens (names with the project prefix or ckee, docs/adr/0020),
+  grouped by type (catalog/token-types.json at the project root). Rendered in the browser by catalog/catalog.ts
+  from the stylesheets the page loads (docs/adr/0019).
+  Data: groups [{ heading, tokens [{ name, value, parts [{ name, value }], style,
+                                     isBox, isText, isSpace, isBar }] }]
+--}}
+{{#each groups}}
+<section class="mb-12">
+  <h2 class="mb-4 text-ckee-3xl font-bold">{{heading}}</h2>
+  <ul class="flex flex-col gap-6">
+    {{#each tokens}}
+    <li data-token="{{name}}">
+      <div class="mb-2 flex flex-wrap gap-x-4 text-ckee-sm">
+        <code>{{name}}</code>
+        <code class="text-strk-muted">{{value}}</code>
+      </div>
+      {{#each parts}}
+      <div class="mb-2 flex flex-wrap gap-x-4 text-ckee-sm">
+        <code>{{name}}</code>
+        <code class="text-strk-muted">{{value}}</code>
+      </div>
+      {{/each}}
+      {{#if isBox}}
+      <div class="size-16 border border-strk-line bg-white" style="{{style}}"></div>
+      {{/if}}
+      {{#if isText}}
+      <p style="{{style}}">The quick brown fox jumps over the lazy dog.</p>
+      {{/if}}
+      {{#if isSpace}}
+      <div class="inline-block border border-dashed border-strk-muted" style="{{style}}">
+        <div class="size-4 bg-strk-muted"></div>
+      </div>
+      {{/if}}
+      {{#if isBar}}
+      <div class="overflow-x-auto">
+        <div class="h-2 bg-strk-muted" style="{{style}}"></div>
+      </div>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+</section>
+{{/each}}

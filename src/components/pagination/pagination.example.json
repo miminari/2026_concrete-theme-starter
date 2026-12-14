@@ -1,0 +1,14 @@
+{
+  "label": "Pagination",
+  "previous": { "href": "?ccm_paging_p=4", "label": "Previous" },
+  "next": { "href": "?ccm_paging_p=6", "label": "Next" },
+  "pages": [
+    { "number": 1, "href": "?ccm_paging_p=1", "current": false, "gap": false },
+    { "number": 0, "href": "", "current": false, "gap": true },
+    { "number": 4, "href": "?ccm_paging_p=4", "current": false, "gap": false },
+    { "number": 5, "href": "?ccm_paging_p=5", "current": true, "gap": false },
+    { "number": 6, "href": "?ccm_paging_p=6", "current": false, "gap": false },
+    { "number": 0, "href": "", "current": false, "gap": true },
+    { "number": 12, "href": "?ccm_paging_p=12", "current": false, "gap": false }
+  ]
+}

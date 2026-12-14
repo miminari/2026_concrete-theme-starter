@@ -1,0 +1,214 @@
+{{!--
+  Editor page: sample HTML as the rich text editor outputs it (Concrete 9.5.8 with its default plugins;
+  images also with the Enhanced Image plugin, image2; checked with CKEditor 4.22.1 on 2026-12-12),
+  inside `cke_editable`, to check src/styles/editor.css (docs/adr/0020).
+  Used by the Concrete catalog and the Vite catalog.
+  Data: indexHref
+--}}
+<p class="mb-4 text-ckee-sm"><a class="underline" href="{{indexHref}}">Catalog</a></p>
+<h1 class="mb-8 text-ckee-4xl font-bold">Editor Styles</h1>
+<div class="cke_editable" data-catalog-editor>
+  <h1>Heading 1</h1>
+  <h2>Heading 2</h2>
+  <h3>Heading 3</h3>
+  <h4>Heading 4</h4>
+  <h5>Heading 5</h5>
+  <h6>Heading 6</h6>
+  <p>A paragraph written in the editor. It has a <a href="#">link</a> and continues long enough to wrap onto a second line, so that the line height can be seen.</p>
+  <p>A second paragraph.</p>
+  <ul>
+    <li>List item</li>
+    <li>List item</li>
+  </ul>
+  <ol>
+    <li>Numbered item</li>
+    <li>Numbered item
+      <ol>
+        <li>Nested item</li>
+      </ol>
+    </li>
+  </ol>
+  <ul>
+    <li>Nested lists
+      <ul>
+        <li>Second level
+          <ul>
+            <li>Third level</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <p><strong>Bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>, H<sub>2</sub>O, x<sup>2</sup>, <code>code</code>.</p>
+  <blockquote>
+    <p>A quotation, written in the source view.</p>
+  </blockquote>
+  <pre>Preformatted text
+    keeps its spaces.</pre>
+  <address>An address, 1-2-3 Example</address>
+  <hr>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <caption>Heading cells on top</caption>
+    <thead>
+      <tr>
+        <th scope="col">Heading 1</th>
+        <th scope="col">Heading 2</th>
+        <th scope="col">Heading 3</th>
+        <th scope="col">Heading 4</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A long text in a cell, long enough to wrap onto several lines when the table is narrower than its content would like to be.</td>
+        <td><p>A paragraph in a cell.</p></td>
+        <td><p><a href="#">A link in a paragraph</a></p></td>
+        <td><ul><li>List item</li><li>List item</li><li><a href="#">List item with a link</a></li></ul></td>
+      </tr>
+    </tbody>
+  </table>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <caption>Heading cells on the left</caption>
+    <tbody>
+      <tr>
+        <th scope="row">Heading 1</th>
+        <td>Item 1</td>
+        <td>Item 2</td>
+        <td>Item 3</td>
+      </tr>
+      <tr>
+        <th scope="row">Heading 2</th>
+        <td><p>A paragraph in a cell.</p></td>
+        <td><p><a href="#">A link in a paragraph</a></p></td>
+        <td><ul><li>List item</li><li>List item</li><li><a href="#">List item with a link</a></li></ul></td>
+      </tr>
+    </tbody>
+  </table>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <caption>Heading cells on top and on the left</caption>
+    <thead>
+      <tr>
+        <th scope="col">Heading</th>
+        <th scope="col">Heading 1</th>
+        <th scope="col">Heading 2</th>
+        <th scope="col">Heading 3</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Heading A</th>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+      <tr>
+        <th scope="row">Heading B</th>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <caption>A heading cell across columns (colspan)</caption>
+    <thead>
+      <tr>
+        <th colspan="4" scope="colgroup">Heading across four columns</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A long text in a cell, long enough to wrap onto several lines when the table is narrower than its content would like to be.</td>
+        <td><p>A paragraph in a cell.</p></td>
+        <td><p><a href="#">A link in a paragraph</a></p></td>
+        <td><ul><li>List item</li><li>List item</li><li><a href="#">List item with a link</a></li></ul></td>
+      </tr>
+    </tbody>
+  </table>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <caption>A heading cell across rows (rowspan)</caption>
+    <tbody>
+      <tr>
+        <th rowspan="2" scope="rowgroup">Heading across two rows</th>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+      <tr>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>A table without a caption or heading cells:</p>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <tbody>
+      <tr>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+      <tr>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Images: Image plugin (Concrete's default)</h2>
+  <p>In a paragraph. <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p><img alt="" style="float: left;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Aligned left (style="float: left"). Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p><img alt="" style="float: right;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Aligned right (style="float: right"). Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p>With a link: <a href="#"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E"></a></p>
+  <ul>
+    <li>In a list item <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E"></li>
+  </ul>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <tbody>
+      <tr>
+        <td>In a cell <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E"></td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>In a heading <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E"></h3>
+
+  <h2>Images: Enhanced Image plugin (image2)</h2>
+  <p>In a paragraph. <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p><img alt="" class="content-editor-image-left" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Aligned left. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p><img alt="" class="content-editor-image-right" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">Aligned right. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <p class="content-editor-image-center"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E"></p>
+  <figure class="content-editor-image-captioned"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+  <figcaption>Caption</figcaption>
+  </figure>
+  <figure class="content-editor-image-captioned content-editor-image-left"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+  <figcaption>Caption</figcaption>
+  </figure>
+  <p>After a captioned image aligned left. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <figure class="content-editor-image-captioned content-editor-image-right"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+  <figcaption>Caption</figcaption>
+  </figure>
+  <p>After a captioned image aligned right. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. Text next to the image, long enough to wrap around it. </p>
+  <div class="content-editor-image-center">
+  <figure class="content-editor-image-captioned"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+  <figcaption>Caption</figcaption>
+  </figure>
+  </div>
+  <ul>
+    <li>A captioned image in a list item
+    <figure class="content-editor-image-captioned"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+    <figcaption>Caption</figcaption>
+    </figure>
+    </li>
+  </ul>
+  <table border="1" cellpadding="1" cellspacing="1">
+    <tbody>
+      <tr>
+        <td>A captioned image in a cell
+        <figure class="content-editor-image-captioned"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23d4d4d4'/%3E%3C/svg%3E">
+        <figcaption>Caption</figcaption>
+        </figure>
+        </td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

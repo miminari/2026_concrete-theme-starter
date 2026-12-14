@@ -1,0 +1,7 @@
+{
+  "title": "Tea & <Sweets> \"Kyoto\" 'tour'",
+  "lead": "京都の茶屋をめぐる半日ツアー",
+  "image": { "src": "/concrete/images/logo.svg", "alt": "茶屋の外観" },
+  "tags": [{ "label": "Food" }, { "label": "Culture & <History>" }],
+  "button": { "href": "/tours/kyoto?ref=card&x=1", "label": "Details" }
+}

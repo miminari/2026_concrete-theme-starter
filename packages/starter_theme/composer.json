@@ -1,0 +1,12 @@
+{
+    "name": "starter/starter-theme",
+    "description": "SPIKE: Composer dependencies of the theme package (Handlebars templates).",
+    "type": "concrete5-package",
+    "require": {
+        "php": ">=8.2",
+        "devtheorem/php-handlebars": "^2.2"
+    },
+    "config": {
+        "platform": { "php": "8.2" }
+    }
+}

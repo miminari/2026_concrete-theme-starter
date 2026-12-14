@@ -1,0 +1,9 @@
+{{!--
+  An on/off switch that takes part in a form like a checkbox (the strk-switch Lit element).
+  @param {string} name - Form field name.
+  @param {string} label - Text of the switch, which is also its accessible name.
+  @param {string} [value] - Value sent when the switch is on. Defaults to "on".
+  @param {boolean} [checked] - Whether the switch is on.
+  @param {boolean} [disabled] - Whether the switch is disabled.
+--}}
+<strk-switch name="{{name}}"{{#if value}} value="{{value}}"{{/if}}{{#if checked}} checked{{/if}}{{#if disabled}} disabled{{/if}}>{{label}}</strk-switch>

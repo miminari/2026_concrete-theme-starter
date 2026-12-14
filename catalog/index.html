@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Catalog (Vite)</title>
+	<link rel="stylesheet" href="/src/styles/main.css" />
+	<script type="module" src="/src/main.ts"></script>
+	<script type="module" src="/catalog/vite-catalog.ts"></script>
+</head>
+<body>
+	<!-- Vite catalog (docs/adr/0019): every path under /catalog/ is served with this file. -->
+	<main class="px-6 py-10">
+		<p class="mb-6 text-ckee-xs text-strk-muted" data-catalog-renderer>Rendered by Vite (JS)</p>
+		<div id="catalog"></div>
+	</main>
+</body>
+</html>

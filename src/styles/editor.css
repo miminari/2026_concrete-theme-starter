@@ -1,0 +1,116 @@
+/*
+ * Editor content (docs/adr/0020): HTML written in the rich text editor, inside
+ * an element with the class `cke_editable` (added by the theme's templates, and
+ * by CKEditor while editing). Font sizes come from the `ckee` tokens, so a
+ * project changes their values in tokens.css instead of this file.
+ */
+@layer components {
+	.cke_editable {
+		* + * {
+			@apply mt-[1em];
+		}
+		h1,h2,h3,h4,h5,h6 {
+			@apply font-bold pt-[0.5em] pb-[0.5em];
+		}
+		h1 {
+			@apply text-ckee-4xl;
+		}
+		h2 {
+			@apply text-ckee-3xl;
+		}
+		h3 {
+			@apply text-ckee-2xl;
+		}
+		h4 {
+			@apply text-ckee-xl;
+		}
+		h5 {
+			@apply text-ckee-lg;
+		}
+		h6 {
+			@apply text-ckee-md;
+		}
+		p,
+		a,
+		li,
+		th,
+		td {
+			@apply text-ckee-md;
+		}
+
+		/*
+		 * SPIKE: provisional styles for the other elements the editor can output
+		 * (catalog/editor.html). The kit's base design for them is not decided yet.
+		 */
+		a {
+			@apply underline;
+		}
+		li + li, li > * {
+			@apply mt-[0.5em];
+		}
+		ul,
+		ol {
+			@apply ps-[1.5em];
+		}
+		ul {
+			@apply list-disc;
+		}
+		ol {
+			@apply list-decimal;
+		}
+		ul ul,
+		ol ul {
+			list-style-type: circle;
+		}
+		ul ul ul,
+		ol ul ul,
+		ul ol ul,
+		ol ol ul {
+			list-style-type: square;
+		}
+		blockquote {
+			@apply mx-[2.5em];
+		}
+		pre {
+			@apply overflow-x-auto;
+		}
+		th,
+		td {
+			@apply border border-current px-[1em] py-[0.25em];
+			ol, ul {
+				@apply ps-[0.75em];
+			}
+		}
+		th {
+			@apply font-bold;
+		}
+
+		/*
+		 * Images. The classes come from the Enhanced Image plugin (image2), set in
+		 * Concrete's CkeditorEditor.php; the default Image plugin writes inline
+		 * styles instead.
+		 */
+		img {
+			@apply inline align-baseline;
+		}
+		figure.content-editor-image-captioned {
+			@apply table;
+		}
+		figcaption {
+			@apply text-ckee-sm table-caption caption-bottom text-center mt-0;
+		}
+		.content-editor-image-left {
+			@apply float-left me-[1em];
+		}
+		.content-editor-image-right {
+			@apply float-right ms-[1em];
+		}
+		.content-editor-image-center {
+			@apply text-center;
+		}
+		figure.content-editor-image-captioned.content-editor-image-center,
+		.content-editor-image-center > figure.content-editor-image-captioned {
+			@apply mx-auto;
+		}
+	}
+}

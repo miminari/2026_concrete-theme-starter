@@ -1,0 +1,18 @@
+{{!--
+  A two-column layout: a main column and a sidebar. One column below the md breakpoint.
+  In Concrete, the columns hold the output of areas.
+  @param {string} main - Content of the main column, as HTML (not escaped).
+  @param {string} sidebarHeading - Heading of the sidebar.
+  @param {string} sidebar - Content of the sidebar, as HTML (not escaped).
+--}}
+<div class="grid gap-10 md:grid-cols-[1fr_16rem]">
+  <div>
+    {{{main}}}
+  </div>
+  <aside class="rounded border border-strk-line p-4">
+    <h2 class="mb-3 text-ckee-sm font-bold text-strk-muted">{{sidebarHeading}}</h2>
+    <div>
+      {{{sidebar}}}
+    </div>
+  </aside>
+</div>

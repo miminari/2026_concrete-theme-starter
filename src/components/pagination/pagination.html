@@ -1,0 +1,32 @@
+{{!--
+  Pagination of the lists that Concrete pages (Page List, Search, Document Library, …).
+  Rendered by PaginationView, which replaces Concrete's default pagination view (docs/adr/0024).
+  @concrete-defined pagination
+  @param {string} label - Accessible name of the navigation.
+  @param {{href: string, label: string}} [previous] - Link to the previous page. Missing on the first page.
+  @param {{href: string, label: string}} [next] - Link to the next page. Missing on the last page.
+  @param {Array<{number: number, href: string, current: boolean, gap: boolean}>} pages - The pages to link. An item with `gap` stands for pages left out.
+--}}
+<nav aria-label="{{label}}">
+  <ul class="flex flex-wrap items-center gap-1 text-ckee-sm">
+    {{#if previous}}
+    <li><a class="block rounded border border-strk-line px-3 py-1" href="{{previous.href}}">{{previous.label}}</a></li>
+    {{/if}}
+    {{#each pages}}
+    <li>
+      {{#if gap}}
+      <span class="block px-2 py-1 text-strk-muted" aria-hidden="true">…</span>
+      {{else}}
+      {{#if current}}
+      <a class="block rounded border border-strk-brand bg-strk-brand px-3 py-1 text-strk-brand-contrast" href="{{href}}" aria-current="page">{{number}}</a>
+      {{else}}
+      <a class="block rounded border border-strk-line px-3 py-1" href="{{href}}">{{number}}</a>
+      {{/if}}
+      {{/if}}
+    </li>
+    {{/each}}
+    {{#if next}}
+    <li><a class="block rounded border border-strk-line px-3 py-1" href="{{next.href}}">{{next.label}}</a></li>
+    {{/if}}
+  </ul>
+</nav>

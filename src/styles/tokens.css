@@ -1,0 +1,52 @@
+/*
+ * Design tokens (single source). Names carry the project prefix `strk`
+ * (docs/adr/0020). Tailwind turns them into utilities (bg-strk-brand,
+ * text-strk-muted, ...). main.css emits them as CSS custom properties on
+ * :root; shadow.css only references them.
+ *
+ * `static`: every token is emitted, used or not, so the catalog's token page
+ * (docs/adr/0019) lists them all.
+ */
+@theme static {
+	--color-strk-brand: #1a1a1a;
+	--color-strk-brand-contrast: #ffffff;
+	--color-strk-line: #d4d4d4;
+	--color-strk-muted: #595959;
+	/* Width of the page content (max-w-strk-content). */
+	--container-strk-content: 64rem;
+
+	/*
+	 * Font size scale (docs/adr/0020), used by templates and components, and
+	 * by editor.css for the default styles of editor content. The prefix `ckee`
+	 * is fixed; a project changes only the values.
+	 */
+	--text-ckee-xs: 0.75rem;
+	--text-ckee-xs--line-height: 1.333;
+	--text-ckee-sm: 0.875rem;
+	--text-ckee-sm--line-height: 1.429;
+	--text-ckee-md: 1rem;
+	--text-ckee-md--line-height: 1.5;
+	--text-ckee-lg: 1.125rem;
+	--text-ckee-lg--line-height: 1.556;
+	--text-ckee-xl: 1.25rem;
+	--text-ckee-xl--line-height: 1.4;
+	--text-ckee-2xl: 1.5rem;
+	--text-ckee-2xl--line-height: 1.333;
+	--text-ckee-3xl: 1.875rem;
+	--text-ckee-3xl--line-height: 1.2;
+	--text-ckee-4xl: 2.8rem;
+	--text-ckee-4xl--line-height: 1.111;
+
+	/*
+	 * SAMPLE: tokens of other types, added only to check the token page.
+	 * Nothing uses them yet. Replace or remove them in a project.
+	 */
+	--font-strk-body: system-ui, sans-serif;
+	--text-strk-body: 1rem;
+	--text-strk-body--line-height: 1.75;
+	--font-weight-strk-heading: 700;
+	--spacing-strk-gutter: 1.5rem;
+	--breakpoint-strk-wide: 64rem;
+	--radius-strk-box: 0.5rem;
+	--shadow-strk-raised: 0 1px 3px rgb(0 0 0 / 0.2);
+}

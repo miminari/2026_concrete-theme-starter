@@ -1,0 +1,12 @@
+{
+	// Same layout as create-vite's templates: browser code (src) and Node code
+	// (vite.config.ts) are checked separately, so Node types such as `process`
+	// are not available in browser code. Tests (tests/) run in Node and also
+	// evaluate code in the browser, so they have both (npm run typecheck).
+	"files": [],
+	"references": [
+		{ "path": "./tsconfig.app.json" },
+		{ "path": "./tsconfig.node.json" },
+		{ "path": "./tsconfig.test.json" }
+	]
+}

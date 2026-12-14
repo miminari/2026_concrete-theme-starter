@@ -1,0 +1,13 @@
+/*
+ * CSS shared into Lit components' shadow roots.
+ * Theme variables are imported as `reference`: utilities still use
+ * var(--color-*), but nothing is declared on :host, so the values
+ * inherit from the page (main.css on :root, or any override on an ancestor).
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) theme(reference);
+@import "./tokens.css" theme(reference);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "../../packages";

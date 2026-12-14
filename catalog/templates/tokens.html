@@ -1,0 +1,12 @@
+{{!--
+  Token page: the frame. The list is rendered into [data-catalog-tokens] in the browser
+  (catalog/token-list.html, src/catalog.ts, docs/adr/0019).
+  Used by the Concrete catalog and the Vite catalog.
+  Data: indexHref
+--}}
+<p class="mb-4 text-ckee-sm"><a class="underline" href="{{indexHref}}">Catalog</a></p>
+<h1 class="mb-2 text-ckee-4xl font-bold">Design Tokens</h1>
+<p class="mb-8 text-ckee-sm text-strk-muted">Read from the stylesheets loaded on this page.</p>
+<div data-catalog-tokens>
+  <p class="text-ckee-sm text-strk-muted">This list needs JavaScript.</p>
+</div>

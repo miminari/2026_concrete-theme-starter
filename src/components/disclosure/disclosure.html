@@ -1,0 +1,12 @@
+{{!--
+  A heading button that shows and hides a panel. The markup is rendered here; the strk-disclosure
+  Lit element only adds the behavior and the ARIA attributes, so the content is there without JS.
+  @param {string} summary - Text of the button.
+  @param {string} body - Content of the panel, as HTML (not escaped).
+--}}
+<strk-disclosure class="block rounded border border-strk-line">
+  <button type="button" data-trigger class="w-full px-4 py-3 text-left font-bold">{{summary}}</button>
+  <div data-panel class="border-t border-strk-line px-4 py-3">
+    {{{body}}}
+  </div>
+</strk-disclosure>

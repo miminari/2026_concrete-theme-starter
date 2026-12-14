@@ -1,0 +1,25 @@
+{
+  "_comment": "Token types shown on the catalog's token page (docs/adr/0019), in display order. `type` is the part of the name before the project prefix (--<type>-<prefix>-<name>). `preview`: box, text, space, bar or none. `style` is applied to the preview; {var} becomes var(--token-name). Types not listed are shown under `other`.",
+  "types": [
+    { "type": "color", "heading": "Color", "preview": "box", "style": "background-color: {var}" },
+    { "type": "font", "heading": "Font family", "preview": "text", "style": "font-family: {var}" },
+    { "type": "text", "heading": "Font size", "preview": "text", "style": "font-size: {var}", "parts": { "line-height": "line-height", "letter-spacing": "letter-spacing", "font-weight": "font-weight" } },
+    { "type": "font-weight", "heading": "Font weight", "preview": "text", "style": "font-weight: {var}" },
+    { "type": "leading", "heading": "Line height", "preview": "text", "style": "line-height: {var}" },
+    { "type": "tracking", "heading": "Letter spacing", "preview": "text", "style": "letter-spacing: {var}" },
+    { "type": "spacing", "heading": "Spacing", "preview": "space", "style": "padding: {var}" },
+    { "type": "container", "heading": "Container width", "preview": "bar", "style": "width: {var}" },
+    { "type": "breakpoint", "heading": "Breakpoint", "preview": "bar", "style": "width: {var}" },
+    { "type": "radius", "heading": "Radius", "preview": "box", "style": "border-radius: {var}" },
+    { "type": "shadow", "heading": "Shadow", "preview": "box", "style": "box-shadow: {var}" },
+    { "type": "inset-shadow", "heading": "Inset shadow", "preview": "box", "style": "box-shadow: {var}" },
+    { "type": "drop-shadow", "heading": "Drop shadow", "preview": "box", "style": "filter: drop-shadow({var})" },
+    { "type": "text-shadow", "heading": "Text shadow", "preview": "text", "style": "text-shadow: {var}" },
+    { "type": "ease", "heading": "Easing", "preview": "none" },
+    { "type": "animate", "heading": "Animation", "preview": "none" },
+    { "type": "blur", "heading": "Blur", "preview": "none" },
+    { "type": "perspective", "heading": "Perspective", "preview": "none" },
+    { "type": "aspect", "heading": "Aspect ratio", "preview": "none" },
+    { "type": "other", "heading": "Other", "preview": "none" }
+  ]
+}

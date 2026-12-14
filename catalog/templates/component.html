@@ -1,0 +1,14 @@
+{{!--
+  Catalog page of one component. Used by the Concrete catalog and the Vite catalog.
+  Data: name, indexHref, sampleHref (the component's sample page on Concrete, if it has one), html (the component rendered with its example data)
+--}}
+<p class="mb-4 text-ckee-sm"><a class="underline" href="{{indexHref}}">Catalog</a></p>
+<h1 class="mb-8 text-ckee-4xl font-bold">{{name}}</h1>
+{{#if sampleHref}}
+<p class="mb-8 text-ckee-sm" data-catalog-sample><a class="underline" href="{{sampleHref}}">See it on its sample page</a></p>
+{{/if}}
+<div data-catalog-docs="{{name}}"></div>
+<h2 class="mb-4 text-ckee-2xl font-bold">Example</h2>
+<div data-catalog-component="{{name}}">
+  {{{html}}}
+</div>

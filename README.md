@@ -1,15 +1,21 @@
 # Concrete CMS theme starter
 
-A proof of concept of a starter kit for [Concrete CMS](https://www.concretecms.org/) themes. The kit is a theme package only ([ADR 0003](docs/adr/0003-theme-package-only.md)), aimed first at content sites ([ADR 0015](docs/adr/0015-target-content-sites.md)).
+A proof of concept of a starter kit for [Concrete CMS](https://www.concretecms.org/) themes, built on one idea: **each component's markup has a single source**, a Handlebars template with example data ([0014](docs/adr/0014-handlebars-markup-templates.md)).
+
+From that one source:
+
+- the Concrete theme renders it (PHP, [0016](docs/adr/0016-template-data-and-language.md)),
+- a block type uses it, with an edit form built from the template's documented data (trial, [0025](docs/adr/0025-component-blocks.md)),
+- a component catalog shows it without Concrete or PHP (Vite, during development, [0019](docs/adr/0019-catalog-from-examples.md)).
+
+Nothing is ported to PHP by hand, and tests check that PHP and JavaScript give the same HTML ([0026](docs/adr/0026-tests.md)).
 
 Status: experimental. Most decisions are still `Proposed`, and code marked `SPIKE` is provisional. Expect breaking changes.
 
-## What it tries
+## Also in the kit
 
-- Markup written once as Handlebars templates, rendered by PHP in Concrete and by handlebars.js in the browser ([0014](docs/adr/0014-handlebars-markup-templates.md), [0016](docs/adr/0016-template-data-and-language.md)).
-- A component catalog generated from the templates and their example data, in two versions with the same pages: one on Vite without PHP, one on the Concrete site ([0019](docs/adr/0019-catalog-from-examples.md)).
+- A theme package only ([0003](docs/adr/0003-theme-package-only.md)), aimed first at content sites ([0015](docs/adr/0015-target-content-sites.md)).
 - Tailwind CSS with project-prefixed design tokens ([0020](docs/adr/0020-project-prefix.md)), and Lit for interactive parts (the current examples are under review: [#1](https://github.com/miminari/2026_concrete-theme-starter/issues/1)).
-- Concrete block types generated from a component's documented data ([0025](docs/adr/0025-component-blocks.md)).
 - A local Concrete site in Docker, for trying things out freely ([0005](docs/adr/0005-docker5-for-local-concrete.md), [0008](docs/adr/0008-local-site-reset.md)).
 
 ## Requirements

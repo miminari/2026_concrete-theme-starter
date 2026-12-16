@@ -17,7 +17,15 @@ type Result = {
 	html: string;
 	searchable: string;
 	exported: string;
+	exportedData: Record<string, unknown>;
 	reimported: Record<string, unknown>;
+	filePrefix: string;
+	pagePath: string;
+	pageCID: number;
+	toPage: { exported: Record<string, unknown>; imported: Record<string, unknown> };
+	toFile: { exported: Record<string, unknown>; imported: Record<string, unknown> };
+	handWritten: Record<string, unknown>;
+	missing: Record<string, unknown>;
 	missingTitle: string[];
 	withTitle: string[];
 	emptyOptional: Record<string, unknown>;
@@ -73,6 +81,32 @@ $xml = new SimpleXMLElement('<blocks/>');
 $b->export($xml);
 $imported = $card->getController()->import($page, 'Main', $xml->block);
 
+// CIF: the JSON of an exported block, and the JSON stored when it is imported again.
+$cifData = fn (SimpleXMLElement $blocks) => json_decode((string) $blocks->block->data->record->data, true);
+$exportAndImport = function ($block) use ($card, $page, $cifData) {
+    $block = Block::getByID($block->getBlockID(), $page, 'Main');
+    $xml = new SimpleXMLElement('<blocks/>');
+    $block->export($xml);
+    $imported = $card->getController()->import($page, 'Main', $xml->block);
+
+    return ['exported' => $cifData($xml), 'imported' => json_decode($imported->getController()->data, true)];
+};
+$toPage = $page->addBlock($card, 'Main', ['component' => ['title' => 'To a page'], 'component__button__which' => 'page', 'component__button_page' => $page->getCollectionID(), 'component__button_label' => 'This page']);
+$toFile = $page->addBlock($card, 'Main', ['component' => ['title' => 'To a file'], 'component__button__which' => 'file', 'component__button_file' => $fID, 'component__button_label' => 'Download']);
+// Written by hand in the export reference format, not by the exporter.
+$handWritten = new SimpleXMLElement('<blocks><block type="strk_card" name=""><data table="btStrkCard"><record><data/></record></data></block></blocks>');
+$handWritten->block->data->record->data = json_encode([
+    'title' => 'Hand-written',
+    'image' => '{ccm:export:file:' . $fv->getPrefix() . ':kit-test-image.png}',
+    'button' => ['type' => 'page', 'value' => '{ccm:export:page:' . $page->getCollectionPath() . '}', 'label' => 'Here'],
+], JSON_UNESCAPED_SLASHES);
+$missing = new SimpleXMLElement('<blocks><block type="strk_card" name=""><data table="btStrkCard"><record><data/></record></data></block></blocks>');
+$missing->block->data->record->data = json_encode([
+    'title' => 'Missing',
+    'image' => '{ccm:export:file:000000000000:kit-test-no-such-file.png}',
+    'button' => ['type' => 'page', 'value' => '{ccm:export:page:/kit-test-no-such-page}', 'label' => 'Nowhere'],
+], JSON_UNESCAPED_SLASHES);
+
 $button = $page->addBlock(BlockType::getByHandle('strk_button'), 'Main', ['component' => ['href' => '/a?b=1&c=2', 'label' => 'Go']]);
 $button = Block::getByID($button->getBlockID(), $page, 'Main');
 $bc = $button->getController();
@@ -95,7 +129,15 @@ result([
     'html' => $c->getSets()['html'],
     'searchable' => $c->getSearchableContent(),
     'exported' => $xml->asXML(),
+    'exportedData' => $cifData($xml),
     'reimported' => json_decode($imported->getController()->data, true),
+    'filePrefix' => (string) $fv->getPrefix(),
+    'pagePath' => (string) $page->getCollectionPath(),
+    'pageCID' => (int) $page->getCollectionID(),
+    'toPage' => $exportAndImport($toPage),
+    'toFile' => $exportAndImport($toFile),
+    'handWritten' => json_decode($card->getController()->import($page, 'Main', $handWritten->block)->getController()->data, true),
+    'missing' => json_decode($card->getController()->import($page, 'Main', $missing->block)->getController()->data, true),
     'missingTitle' => array_map('strval', $card->getController()->validate(['component' => ['title' => ' ']])->getList()),
     'withTitle' => array_map('strval', $card->getController()->validate(['component' => ['title' => 'A']])->getList()),
     'emptyOptional' => json_decode($empty->getController()->data, true),
@@ -173,8 +215,29 @@ describe('ComponentBlockController', () => {
 		assert.deepEqual(result.withTitle, []);
 	});
 
-	test('exports the JSON to CIF and imports it back unchanged', () => {
+	test('exports the JSON to CIF and imports it back to the same data on the same site', () => {
 		assert.match(result.exported, /<block type="strk_card"[^>]*><data table="btStrkCard"><record><data><!\[CDATA\[\{/);
 		assert.deepEqual(result.reimported, result.stored);
+	});
+
+	test('exports file and page IDs as export references, not IDs', () => {
+		const file = `{ccm:export:file:${result.filePrefix}:kit-test-image.png}`;
+		assert.match(result.filePrefix, /^\w+$/);
+		assert.match(result.pagePath, /^\/kit-test-component-blocks-\d+$/);
+		// The home page's path is empty.
+		assert.deepEqual(result.exportedData, { ...result.stored, image: file, button: { type: 'page', value: '{ccm:export:page:}', label: 'Read more' } });
+		assert.deepEqual(result.toPage.exported, { title: 'To a page', tags: [], button: { type: 'page', value: `{ccm:export:page:${result.pagePath}}`, label: 'This page' } });
+		assert.deepEqual(result.toFile.exported, { title: 'To a file', tags: [], button: { type: 'file', value: file, label: 'Download' } });
+		assert.doesNotMatch(result.exported, new RegExp(`"image":${result.fID}\\b`));
+	});
+
+	test('imports export references as the IDs on the importing site', () => {
+		assert.deepEqual(result.toPage.imported, { title: 'To a page', tags: [], button: { type: 'page', value: result.pageCID, label: 'This page' } });
+		assert.deepEqual(result.toFile.imported, { title: 'To a file', tags: [], button: { type: 'file', value: result.fID, label: 'Download' } });
+		assert.deepEqual(result.handWritten, { title: 'Hand-written', image: result.fID, button: { type: 'page', value: result.pageCID, label: 'Here' } });
+	});
+
+	test('leaves out an image or link whose reference is not found on the importing site', () => {
+		assert.deepEqual(result.missing, { title: 'Missing' });
 	});
 });

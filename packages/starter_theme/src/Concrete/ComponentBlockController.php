@@ -2,12 +2,15 @@
 
 namespace Concrete\Package\StarterTheme;
 
+use Concrete\Core\Backup\ContentExporter;
+use Concrete\Core\Backup\ContentImporter\ValueInspector\ValueInspectorInterface;
 use Concrete\Core\Block\BlockController;
 use Concrete\Core\Error\ErrorList\ErrorList;
 use Concrete\Core\File\File;
 use Concrete\Core\Form\Service\DestinationPicker\DestinationPicker;
 use Concrete\Core\Page\Page;
 use Concrete\Core\Support\Facade\Url;
+use Concrete\Core\Utility\Service\Xml;
 
 defined('C5_EXECUTE') or die('Access Denied.');
 
@@ -175,6 +178,91 @@ abstract class ComponentBlockController extends BlockController
         }
 
         return implode(' ', array_filter($text));
+    }
+
+    /**
+     * Content export (CIF): file and page IDs differ between sites, so inside the
+     * JSON they are replaced with Concrete's export references
+     * ({ccm:export:file:<prefix>:<name>}, {ccm:export:page:<path>}), as core does
+     * for the columns in $btExportFileColumns and $btExportPageColumns. The JSON
+     * is rewritten after core's export, as core's document_library block does.
+     */
+    public function export(\SimpleXMLElement $blockNode)
+    {
+        parent::export($blockNode);
+        foreach ($blockNode->data as $table) {
+            if ((string) $table['table'] !== $this->getBlockTypeDatabaseTable() || !isset($table->record->data)) {
+                continue;
+            }
+            $values = json_decode((string) $table->record->data, true);
+            if (!is_array($values)) {
+                continue;
+            }
+            $values = $this->mapIDs(
+                $values,
+                fn ($fID) => ContentExporter::replaceFileWithPlaceHolder($fID),
+                fn ($cID) => ContentExporter::replacePageWithPlaceHolder($cID)
+            );
+            unset($table->record->data[0]);
+            $this->app->make(Xml::class)->createChildElement($table->record, 'data', json_encode($values, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
+    }
+
+    /**
+     * Content import (CIF): export references in the JSON are resolved to IDs on
+     * this site with core's value inspector, as core's getImportData() does for
+     * the columns in $btExport*Columns. A value without a reference (a raw ID)
+     * is kept, as core keeps it.
+     */
+    protected function getImportData($blockNode, $page)
+    {
+        $args = parent::getImportData($blockNode, $page);
+        $values = json_decode((string) ($args['data'] ?? ''), true);
+        if (is_array($values)) {
+            $inspector = $this->app->make(ValueInspectorInterface::class);
+            $resolve = function ($value) use ($inspector) {
+                $id = $inspector->inspect($value)->getReplacedValue();
+
+                return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
+            };
+            $args['data'] = json_encode($this->mapIDs($values, $resolve, $resolve), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        return $args;
+    }
+
+    /**
+     * Maps the file IDs (Image params, Link params to a file) with $file and the
+     * page IDs (Link params to a page) with $page. A param mapped to null (the
+     * file or page is not found) is left out, as save() leaves out an empty image or link.
+     */
+    private function mapIDs(array $values, callable $file, callable $page): array
+    {
+        foreach ($this->params() as $param) {
+            $name = $param['name'];
+            if (!isset($values[$name])) {
+                continue;
+            }
+            $kind = self::input($param)['kind'] ?? null;
+            if ($kind === 'Image') {
+                $id = $file($values[$name]);
+                if ($id === null) {
+                    unset($values[$name]);
+                } else {
+                    $values[$name] = $id;
+                }
+            } elseif ($kind === 'Link' && is_array($values[$name]) && in_array($values[$name]['type'] ?? null, ['file', 'page'], true)) {
+                $map = $values[$name]['type'] === 'file' ? $file : $page;
+                $id = $map($values[$name]['value'] ?? null);
+                if ($id === null) {
+                    unset($values[$name]);
+                } else {
+                    $values[$name]['value'] = $id;
+                }
+            }
+        }
+
+        return $values;
     }
 
     /** The stored data, as the form uses it. */

@@ -11,7 +11,7 @@ use Concrete\Package\StarterTheme\ComponentBlockController;
 
 defined('C5_EXECUTE') or die('Access Denied.');
 
-/** @var array<int, array{name: string, type: string, optional: bool, description: string}> $params */
+/** @var array<int, array{name: string, type: string, optional: bool, description: string, raw: bool, url: bool}> $params */
 /** @var array<string, mixed> $values */
 $form = app('helper/form');
 foreach ($params as $param) {
@@ -24,13 +24,13 @@ foreach ($params as $param) {
     ?>
     <div class="form-group mb-4">
         <?php if ($kind === null) { ?>
-            <p class="text-muted"><code><?= h($name) ?></code> (<?= h($param['type']) ?>): <?= t('not supported by the form yet.') ?></p>
+            <p class="text-muted"><code><?= h($name) ?></code> (<?= h($param['type']) ?>): <?= empty($param['raw']) ? t('not supported by the form yet.') : t('printed as HTML, not supported by the form.') ?></p>
         <?php } elseif ($kind === 'boolean') { ?>
             <div class="form-check">
                 <?= $form->checkbox("component[$name]", 1, !empty($value), ['id' => $id]) ?>
                 <label class="form-check-label" for="<?= h($id) ?>"><?= h($name) ?></label>
             </div>
-        <?php } elseif ($kind === 'string') { ?>
+        <?php } elseif ($kind === 'string' || $kind === 'url') { ?>
             <label class="form-label" for="<?= h($id) ?>"><?= $label ?></label>
             <?= $form->text("component[$name]", (string) ($value ?? ''), ['id' => $id]) ?>
         <?php } elseif ($kind === 'rows') { ?>

@@ -25,11 +25,25 @@ defined('C5_EXECUTE') or die('Access Denied.');
  * - Link: Concrete's destination picker and a label; stores {type, value, label},
  *   the template gets {href, label}.
  * Other types are left out of the form.
+ *
+ * What the template does with a param also counts (see printedNames()):
+ * - A param it prints unescaped ({{{name}}}, {{&name}}) gets no input and is never
+ *   passed to the template, whatever its type: the form has no input for HTML.
+ * - A string it prints in a URL attribute (href, src, …) is a URL: it must be relative
+ *   or have a scheme in URL_SCHEMES (isSafeUrl()), or it is not passed to the template.
+ *   Rows with a field printed in a URL attribute get no input. A Link's external URL
+ *   is checked the same way.
  */
 abstract class ComponentBlockController extends BlockController
 {
     /** Destinations a Link can point to. */
     public const LINK_PICKERS = ['none', 'page', 'file', 'external_url' => ['maxlength' => 255]];
+
+    /** Schemes a URL from the block's data may have. A relative URL (no scheme) is allowed too. */
+    public const URL_SCHEMES = ['http', 'https'];
+
+    /** Attributes whose value is a URL (matched as a whole name, so href also matches xlink:href). */
+    public const URL_ATTRIBUTES = ['href', 'src', 'action', 'formaction', 'data', 'poster', 'cite'];
 
     /** Empty rows shown after the filled ones in a rows input. */
     public const EXTRA_ROWS = 3;
@@ -71,18 +85,28 @@ abstract class ComponentBlockController extends BlockController
     }
 
     /**
-     * How the form edits a param: string, boolean, rows, Image, Link, or null (not supported).
+     * How the form edits a param: string, url, boolean, rows, Image, Link, or null (not supported).
+     * $param may have raw and url (see params()).
      *
      * @return array{kind: string, fields?: string[]}|null
      */
     public static function input(array $param): ?array
     {
+        if (!empty($param['raw'])) {
+            return null;
+        }
         $type = $param['type'];
+        if ($type === 'string' && !empty($param['url'])) {
+            return ['kind' => 'url'];
+        }
         if (in_array($type, ['string', 'boolean', 'Image', 'Link'], true)) {
             return ['kind' => $type];
         }
         // Array<{label: string, note: string}>
         if (preg_match('/^Array<\{(.+)\}>$/', $type, $m)) {
+            if (!empty($param['url'])) {
+                return null;
+            }
             $fields = [];
             foreach (explode(',', $m[1]) as $field) {
                 if (!preg_match('/^\s*(\w+)\s*:\s*string\s*$/', $field, $f)) {
@@ -102,8 +126,15 @@ abstract class ComponentBlockController extends BlockController
         $errors = new ErrorList();
         $input = $args['component'] ?? [];
         foreach ($this->params() as $param) {
-            if ($param['type'] === 'string' && !$param['optional'] && trim((string) ($input[$param['name']] ?? '')) === '') {
+            $kind = self::input($param)['kind'] ?? null;
+            if ($kind !== 'string' && $kind !== 'url') {
+                continue;
+            }
+            $value = trim((string) ($input[$param['name']] ?? ''));
+            if ($value === '' && !$param['optional']) {
                 $errors->add(t('%s is required.', $param['name']));
+            } elseif ($kind === 'url' && !self::isSafeUrl($value)) {
+                $errors->add(t('%s must be a relative URL or start with http:// or https://.', $param['name']));
             }
         }
 
@@ -123,7 +154,7 @@ abstract class ComponentBlockController extends BlockController
         foreach ($this->params() as $param) {
             $name = $param['name'];
             $kind = self::input($param)['kind'] ?? null;
-            if ($kind === 'string') {
+            if ($kind === 'string' || $kind === 'url') {
                 $value = trim((string) ($input[$name] ?? ''));
                 if ($value !== '' || !$param['optional']) {
                     $data[$name] = $value;
@@ -185,34 +216,90 @@ abstract class ComponentBlockController extends BlockController
         return is_array($values) ? $values : [];
     }
 
-    /** The stored data, as the template receives it. */
+    /**
+     * The stored data, as the template receives it. Only params the form edits are passed,
+     * so data that did not come from the form (imported from CIF, or saved before a
+     * template changed) cannot reach a param printed unescaped, and an unsafe URL is left out.
+     */
     protected function templateData(): array
     {
         $values = $this->values();
+        $data = [];
         foreach ($this->params() as $param) {
             $name = $param['name'];
-            if (!isset($values[$name])) {
+            $kind = self::input($param)['kind'] ?? null;
+            if (!isset($values[$name]) || $kind === null) {
                 continue;
             }
-            $kind = self::input($param)['kind'] ?? null;
-            if ($kind === 'Image') {
-                $image = $this->image((int) $values[$name]);
-                if ($image === null) {
-                    unset($values[$name]);
-                } else {
-                    $values[$name] = $image;
-                }
+            $value = $values[$name];
+            if ($kind === 'url') {
+                $value = is_string($value) && self::isSafeUrl($value) ? $value : null;
+            } elseif ($kind === 'Image') {
+                $value = $this->image((int) $value);
             } elseif ($kind === 'Link') {
-                $href = $this->href($values[$name]);
-                if ($href === '') {
-                    unset($values[$name]);
-                } else {
-                    $values[$name] = ['href' => $href, 'label' => $values[$name]['label'] ?? ''];
-                }
+                $href = is_array($value) ? $this->href($value) : '';
+                $value = $href === '' ? null : ['href' => $href, 'label' => $value['label'] ?? ''];
+            }
+            if ($value !== null) {
+                $data[$name] = $value;
             }
         }
 
-        return $values;
+        return $data;
+    }
+
+    /**
+     * Whether a URL from the block's data may be printed in a URL attribute: a relative
+     * URL, or one with a scheme in URL_SCHEMES. Browsers ignore control characters and
+     * spaces around a scheme, and tabs and newlines in it ("java\tscript:"), so
+     * they are removed before the scheme is read.
+     */
+    public static function isSafeUrl(string $url): bool
+    {
+        $url = (string) preg_replace('/[\x00-\x20\x7F]+/', '', $url);
+        // The scheme is what comes before the first ":", unless a "/", "?" or "#" comes first.
+        if (!preg_match('/^([^\/?#]*?):/', $url, $m)) {
+            return true;
+        }
+
+        return in_array(strtolower($m[1]), self::URL_SCHEMES, true);
+    }
+
+    /**
+     * The names a template prints unescaped ({{{…}}}, {{&…}}) and the names it prints in
+     * the value of a URL attribute (URL_ATTRIBUTES). Every name in an expression counts
+     * (image.src gives image and src), wherever it is (also inside {{#each}}), so a name
+     * may be counted where it is not meant, but is not missed. Comments are skipped.
+     * Partials ({{> name}}) are not read: a string passed to a partial is not checked.
+     *
+     * @return array{raw: string[], url: string[]}
+     */
+    public static function printedNames(string $template): array
+    {
+        $template = (string) preg_replace('/\{\{!--.*?--\}\}|\{\{![^}]*\}\}/s', '', $template);
+        $names = function (string $expression): array {
+            preg_match_all('/[A-Za-z_][\w-]*/', $expression, $m);
+
+            return $m[0];
+        };
+        $raw = [];
+        preg_match_all('/\{\{~?[{&]([^}]*)\}/', $template, $m);
+        foreach ($m[1] as $expression) {
+            array_push($raw, ...$names($expression));
+        }
+        $url = [];
+        $attributes = implode('|', self::URL_ATTRIBUTES);
+        // The value, quoted or not. An expression in it ({{…}}) may contain quotes.
+        $valuePattern = '"(?:\{\{.*?\}\}|[^"])*"|\'(?:\{\{.*?\}\}|[^\'])*\'|(?:\{\{.*?\}\}|[^\s>"\'])+';
+        preg_match_all('/(?<![\w-])(?:' . $attributes . ')\s*=\s*(' . $valuePattern . ')/is', $template, $m);
+        foreach ($m[1] as $value) {
+            preg_match_all('/\{\{(.*?)\}\}/s', $value, $e);
+            foreach ($e[1] as $expression) {
+                array_push($url, ...$names($expression));
+            }
+        }
+
+        return ['raw' => array_values(array_unique($raw)), 'url' => array_values(array_unique($url))];
     }
 
     /** @return array{src: string, alt: string}|null */
@@ -248,16 +335,37 @@ abstract class ComponentBlockController extends BlockController
 
                 return $version ? (string) $version->getRelativePath() : '';
             case 'external_url':
-                return (string) $this->app->make('helper/security')->sanitizeURL((string) $value);
+                // sanitizeURL only removes characters that a URL may not have; it keeps javascript:.
+                $url = (string) $this->app->make('helper/security')->sanitizeURL((string) $value);
+
+                return self::isSafeUrl($url) ? $url : '';
         }
 
         return '';
     }
 
-    /** @return array<int, array{name: string, type: string, optional: bool, description: string}> */
+    /**
+     * The template's @param, each with raw and url: whether the template prints the param
+     * unescaped, and whether it prints it in a URL attribute (printedNames()). Both are
+     * read by name: the param's name, and the field names of its type (Array<{label: string}>).
+     *
+     * @return array<int, array{name: string, type: string, optional: bool, description: string, raw: bool, url: bool}>
+     */
     protected function params(): array
     {
-        return $this->doc()['params'] ?? [];
+        $file = Components::dir() . "/{$this->component}.html";
+        $printed = self::printedNames(is_file($file) ? (string) file_get_contents($file) : '');
+        $params = [];
+        foreach ($this->doc()['params'] ?? [] as $param) {
+            preg_match_all('/(\w+)\s*:/', $param['type'], $fields);
+            $names = [$param['name'], ...$fields[1]];
+            $params[] = $param + [
+                'raw' => array_intersect($names, $printed['raw']) !== [],
+                'url' => array_intersect($names, $printed['url']) !== [],
+            ];
+        }
+
+        return $params;
     }
 
     private function doc(): array

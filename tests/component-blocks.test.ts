@@ -23,6 +23,38 @@ type Result = {
 	emptyOptional: Record<string, unknown>;
 	buttonStored: Record<string, unknown>;
 	buttonHtml: string;
+	matches: Record<string, boolean>;
+	mismatched: Record<string, Mismatched>;
+};
+
+/** A block whose stored JSON was written before its params changed type. */
+type Mismatched = { error: string | null; html: string; values: Record<string, unknown>; searchable: string };
+
+/**
+ * Stored data that does not match the params' current types, as a block saved
+ * before a param changed type would have (string to Link, Link to Image, …).
+ */
+const mismatched = {
+	strings: {
+		block: 'strk_card',
+		data: { title: ['Was a list'], lead: 5, image: 'photo.jpg', tags: 'Food, Culture', button: 'https://example.com/old' },
+	},
+	swapped: {
+		block: 'strk_card',
+		data: {
+			title: 'Kept title',
+			lead: { type: 'page', value: 1, label: 'Was a link' },
+			image: { type: 'page', value: 1, label: 'Was a link' },
+			tags: { type: 'page', value: 1, label: 'Was a link' },
+			button: [{ label: 'Was a row' }],
+		},
+	},
+	badRows: {
+		block: 'strk_card',
+		data: { title: 'Kept title', image: true, tags: ['Food', 'Culture'], button: { type: 5, value: [1], label: 'Bad link' } },
+	},
+	badRowField: { block: 'strk_card', data: { title: 'Kept title', image: '12', tags: [{ label: 5 }], button: { type: 'page', value: 1, label: ['x'] } } },
+	linkToString: { block: 'strk_button', data: { href: { type: 'external_url', value: 'https://example.com/', label: 'Go' }, label: 'Go' } },
 };
 
 let result: Result;
@@ -81,6 +113,38 @@ $bc->view();
 $empty = $page->addBlock($card, 'Main', ['component' => ['title' => 'Only a title', 'lead' => '  ', 'tags' => [['label' => '']]], 'component__image' => 0, 'component__button__which' => 'none']);
 $empty = Block::getByID($empty->getBlockID(), $page, 'Main');
 
+$mismatched = [];
+foreach (json_decode(<<<'JSON'
+${JSON.stringify(mismatched)}
+JSON, true) as $key => $case) {
+    // Stored as it is, like imported content (CIF).
+    $m = $page->addBlock(BlockType::getByHandle($case['block']), 'Main', ['data' => json_encode($case['data'], JSON_UNESCAPED_SLASHES)]);
+    $mc = Block::getByID($m->getBlockID(), $page, 'Main')->getController();
+    $out = ['error' => null, 'html' => '', 'values' => [], 'searchable' => ''];
+    try {
+        $mc->view();
+        $out['html'] = $mc->getSets()['html'];
+        $mc->edit();
+        $out['values'] = (object) $mc->getSets()['values'];
+        $out['searchable'] = $mc->getSearchableContent();
+    } catch (Throwable $e) {
+        $out['error'] = get_class($e) . ': ' . $e->getMessage();
+    }
+    $mismatched[$key] = $out;
+}
+
+$matches = [];
+foreach ([
+    'string "a"' => ['string', 'a'], 'string 1' => ['string', 1], 'string null' => ['string', null],
+    'boolean true' => ['boolean', true], 'boolean 1' => ['boolean', 1],
+    'Image 3' => ['Image', 3], 'Image "3"' => ['Image', '3'],
+    'Link page' => ['Link', ['type' => 'page', 'value' => 3, 'label' => '']], 'Link url' => ['Link', ['type' => 'external_url', 'value' => 'https://example.com/']], 'Link string' => ['Link', 'https://example.com/'],
+    'rows' => ['Array<{label: string}>', [['label' => 'a'], []]], 'rows empty' => ['Array<{label: string}>', []], 'rows object' => ['Array<{label: string}>', ['label' => 'a']],
+    'unsupported' => ['number', 'a'],
+] as $key => [$type, $value]) {
+    $matches[$key] = ComponentBlockController::matches(['type' => $type], $value);
+}
+
 $inputs = [];
 foreach (['string', 'boolean', 'Image', 'Link', 'Array<{label: string}>', 'Array<{label: string, note: string}>', 'Array<{n: number}>', '{href: string}', 'number'] as $type) {
     $inputs[$type] = ComponentBlockController::input(['type' => $type]);
@@ -101,6 +165,8 @@ result([
     'emptyOptional' => json_decode($empty->getController()->data, true),
     'buttonStored' => json_decode($bc->data, true),
     'buttonHtml' => $bc->getSets()['html'],
+    'matches' => $matches,
+    'mismatched' => $mismatched,
 ]);
 `);
 });
@@ -133,6 +199,25 @@ describe('ComponentBlockController', () => {
 			'Array<{n: number}>': null,
 			'{href: string}': null,
 			number: null,
+		});
+	});
+
+	test('checks a stored value against the param\'s current type', () => {
+		assert.deepEqual(result.matches, {
+			'string "a"': true,
+			'string 1': false,
+			'string null': false,
+			'boolean true': true,
+			'boolean 1': false,
+			'Image 3': true,
+			'Image "3"': false,
+			'Link page': true,
+			'Link url': true,
+			'Link string': false,
+			rows: true,
+			'rows empty': true,
+			'rows object': false,
+			unsupported: true,
 		});
 	});
 
@@ -171,6 +256,32 @@ describe('ComponentBlockController', () => {
 		assert.equal(result.missingTitle.length, 1);
 		assert.match(result.missingTitle[0], /title/);
 		assert.deepEqual(result.withTitle, []);
+	});
+
+	test('leaves out stored values that do not match the param\'s current type (view, form, search)', () => {
+		const { strings, swapped, badRows, badRowField, linkToString } = result.mismatched;
+		for (const [key, m] of Object.entries(result.mismatched)) {
+			assert.equal(m.error, null, key);
+		}
+		// Rendered as if the values were empty.
+		for (const m of [strings, swapped, badRows, badRowField]) {
+			assert.doesNotMatch(m.html, /<img |<a |Was a|Food|Bad link/);
+			assert.match(m.html, /No tags/);
+		}
+		assert.match(swapped.html, /<h3 [^>]*>Kept title<\/h3>/);
+		assert.match(linkToString.html, /^<a [^>]*href="">Go<\/a>/);
+
+		assert.deepEqual(strings.values, {});
+		assert.deepEqual(swapped.values, { title: 'Kept title' });
+		assert.deepEqual(badRows.values, { title: 'Kept title' });
+		assert.deepEqual(badRowField.values, { title: 'Kept title' });
+		assert.deepEqual(linkToString.values, { label: 'Go' });
+
+		assert.equal(strings.searchable, '');
+		assert.equal(swapped.searchable, 'Kept title');
+		assert.equal(badRows.searchable, 'Kept title');
+		assert.equal(badRowField.searchable, 'Kept title');
+		assert.equal(linkToString.searchable, 'Go');
 	});
 
 	test('exports the JSON to CIF and imports it back unchanged', () => {

@@ -25,6 +25,8 @@ defined('C5_EXECUTE') or die('Access Denied.');
  * - Link: Concrete's destination picker and a label; stores {type, value, label},
  *   the template gets {href, label}.
  * Other types are left out of the form.
+ * A block saved before a param's type changed keeps the old value; values that
+ * do not match the param's current type are left out when read (see matches()).
  */
 abstract class ComponentBlockController extends BlockController
 {
@@ -95,6 +97,46 @@ abstract class ComponentBlockController extends BlockController
         }
 
         return null;
+    }
+
+    /**
+     * Whether a stored value matches the param's current type (what save() stores
+     * for its input). Params the form does not support are not checked.
+     */
+    public static function matches(array $param, mixed $value): bool
+    {
+        $input = self::input($param);
+        if ($input === null) {
+            return true;
+        }
+        if ($input['kind'] === 'rows') {
+            if (!is_array($value) || !array_is_list($value)) {
+                return false;
+            }
+            foreach ($value as $row) {
+                if (!is_array($row)) {
+                    return false;
+                }
+                foreach ($input['fields'] as $field) {
+                    if (!is_string($row[$field] ?? '')) {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        return match ($input['kind']) {
+            'string' => is_string($value),
+            'boolean' => is_bool($value),
+            'Image' => is_int($value),
+            'Link' => is_array($value)
+                && is_string($value['type'] ?? null)
+                && (is_int($value['value'] ?? null) || is_string($value['value'] ?? null))
+                && is_string($value['label'] ?? ''),
+            default => false,
+        };
     }
 
     public function validate($args)
@@ -177,12 +219,20 @@ abstract class ComponentBlockController extends BlockController
         return implode(' ', array_filter($text));
     }
 
-    /** The stored data, as the form uses it. */
+    /** The stored data, as the form uses it, without values that do not match their param's type. */
     protected function values(): array
     {
         $values = json_decode((string) $this->data, true);
+        if (!is_array($values)) {
+            return [];
+        }
+        foreach ($this->params() as $param) {
+            if (array_key_exists($param['name'], $values) && !self::matches($param, $values[$param['name']])) {
+                unset($values[$param['name']]);
+            }
+        }
 
-        return is_array($values) ? $values : [];
+        return $values;
     }
 
     /** The stored data, as the template receives it. */
